@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "./PageHero.astro";
+import { attractionEditorial } from "../data/attraction-editorial";
 import { attractionRatings, attractionRatingsDate } from "../data/attraction-ratings";
 
 interface Props {
@@ -35,6 +36,8 @@ interface Props {
 
 const { guide } = Astro.props;
 const reviews = attractionRatings[guide.slug];
+const editorial = attractionEditorial[guide.slug];
+const gallery = editorial?.gallery;
 const postalCode = guide.postalCode ?? (guide.image2 ? "443-0031" : undefined);
 const address = `${postalCode ? `〒${postalCode} ` : ""}愛知県蒲郡市${guide.address}`;
 const map = new URL("https://www.google.com/maps/search/");
@@ -63,15 +66,23 @@ const schema = {
 ---
 
 <BaseLayout title={`${guide.name}の見どころ・アクセス｜蒲郡`} description={guide.description} image={image} imageAlt={guide.alt} jsonLd={schema}>
-  <PageHero title={guide.name} lead={guide.lead} image={image} imageAlt={guide.alt} current={guide.name} />
-  <section class="section-space intro-section">
+  <PageHero title={guide.name} lead={guide.lead} image={image} imageAlt={guide.alt} current={guide.name}>
+    <div slot="visitor-info" class="guide-hero-actions">
+      {reviews && <span>{reviews.rating.toFixed(1)} / 5（{reviews.count.toLocaleString("ja-JP")}件）</span>}
+      <a class="btn-primary" href={map.href}>Google マップで{guide.name}を開く</a>
+      <a class="guide-hero-info" href="#guide-access">交通・利用案内</a>
+    </div>
+  </PageHero>
+  <section class="section-space intro-section" aria-labelledby="guide-about">
     <div class="container-site intro-grid">
       <div>
-        <h2 class="section-title">訪問前に知っておきたいこと</h2>
-        <p><a href={guide.managementUrl}>{guide.manager}</a></p>
+        <h2 class="section-title" id="guide-about">{guide.name}について</h2>
+        <p><strong>管理・運営／利用窓口</strong><br /><a href={guide.managementUrl}>{guide.manager}</a></p>
         {guide.imageSource && <p><a href={guide.imageSource}>写真出典：蒲郡市観光協会</a></p>}
       </div>
       <div class="intro-copy guide-copy">
+        {editorial && <><h3>歴史と成り立ち</h3><p>{editorial.history}</p></>}
+        <h3>訪問前に知っておきたいこと</h3>
         <p>{guide.visit}</p>
         <dl class="scene-points">
           <div><dt>所在地</dt><dd>{address}</dd></div>
@@ -80,31 +91,43 @@ const schema = {
         </dl>
         <p><a href={guide.official}>施設からの案内を見る</a></p>
         {guide.source && guide.source !== guide.official && <p><a href={guide.source}>蒲郡市観光協会の案内</a></p>}
-        <p><a class="btn-primary" href={map.href}>Google マップで場所を見る</a></p>
+        <p><a class="btn-primary" href={map.href}>Google マップで{guide.name}を探す</a></p>
       </div>
     </div>
   </section>
   <section class="scene scene--light">
-    <div class:list={["container-site", guide.image2 ? "scene-grid" : "intro-grid"]}>
-      {guide.image2 ? (
-        <div class="scene-image image-frame">
-          <img src={`/images/${guide.image2}`} alt={guide.alt2 ?? guide.alt} loading="lazy" />
-        </div>
-      ) : <div><h2 class="section-title">見どころ</h2><p>{guide.lead}</p></div>}
+    <div class:list={["container-site", guide.image2 || gallery ? "scene-grid" : "intro-grid"]}>
+      {guide.image2 || gallery ? (
+        <figure class="guide-gallery">
+          <div class="scene-image image-frame">
+            <img src={`/images/${guide.image2 ?? gallery?.file}`} alt={guide.alt2 ?? gallery?.alt ?? guide.alt} loading="lazy" />
+          </div>
+          {gallery && !guide.image2 && <figcaption>{gallery.alt} · <a href={gallery.source}>写真出典</a></figcaption>}
+        </figure>
+      ) : <div><h2 class="section-title">見どころと歩き方</h2></div>}
       <div class="scene-copy guide-copy">
-        {guide.feature && <><h2>見どころ</h2><p>{guide.feature}</p></>}
+        <h3>景観・建物の見どころ</h3>
+        {guide.feature && <p>{guide.feature}</p>}
+        {editorial && <p>{editorial.details}</p>}
         <h3>歩く順番</h3>
         <ol>{guide.steps.map((step) => <li>{step}</li>)}</ol>
-        {guide.photo && <><h3>写真を撮るとき</h3><p>{guide.photo}</p></>}
+        {(editorial || guide.photo) && (
+          <>
+            <h3>写真を撮る位置と時間</h3>
+            {editorial && <p>{editorial.photo}</p>}
+            {guide.photo && <p>{guide.photo}</p>}
+          </>
+        )}
       </div>
     </div>
   </section>
-  <section class="section-space">
+  <section class="section-space" id="guide-access">
     <div class="container-site intro-grid">
       <div><h2 class="section-title">交通・{guide.stay ? "宿泊・" : ""}口コミ</h2></div>
       <div class="intro-copy guide-copy">
         <h3>行き方</h3>
         <p>{guide.access}</p>
+        {editorial && <p>{editorial.route}</p>}
         <p><a href="/access/">竹島周辺の交通・駐車場</a></p>
         {guide.stay && <><h3>宿泊するなら</h3><p>{guide.stay}</p></>}
         <h3>訪れた人の評価</h3>
@@ -130,6 +153,12 @@ const schema = {
 </BaseLayout>
 
 <style>
+  .guide-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; margin-top: 1rem; }
+  .guide-hero-actions .btn-primary { max-width: 100%; white-space: normal; }
+  .guide-hero-info { text-decoration: underline; text-underline-offset: 0.2em; }
+  .guide-gallery { min-width: 0; margin: 0; }
+  .guide-gallery figcaption { margin-top: 0.6rem; font-size: 0.9rem; }
+  .guide-gallery figcaption a { text-decoration: underline; }
   .guide-copy :global(a:not(.btn-primary)) { text-decoration: underline; text-underline-offset: 0.2em; }
   .guide-copy ol { list-style: decimal; padding-inline-start: 1.5rem; }
   .guide-copy li + li { margin-block-start: 0.45rem; }

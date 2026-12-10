@@ -11,6 +11,17 @@ import Responsibility from "../components/Responsibility.astro";
 import Sources from "../components/Sources.astro";
 import { courses, highlights, quickFacts, restaurants, site, homeFaq } from "../data/site";
 
+import { nearbyGuides } from "../data/nearby";
+
+const nearbyHighlights = [
+  nearbyGuides["seaside-literature-museum"],
+  nearbyGuides["sea-of-life-science-museum"],
+  nearbyGuides["takeshima-fantasy-museum"],
+  nearbyGuides["kongoji-temple"],
+  nearbyGuides["katahara-hydrangea-garden"],
+  nearbyGuides["nishiura-palm-beach"],
+];
+
 const jsonLd = [
   {
     "@context": "https://schema.org",
@@ -280,6 +291,28 @@ const jsonLd = [
     </div>
   </section>
 
+  <section class="section-space" id="nearby-sights">
+    <div class="container-site">
+      <SectionHeading
+        eyebrow="NEARBY SIGHTS"
+        title="周辺観光"
+        lead="竹島の海辺から、蒲郡駅周辺、三谷、形原、西浦へ。気になる場所の見どころや行き方を選べます。"
+      />
+      <ul class="nearby-home-grid">
+        {nearbyHighlights.map((guide) => (
+          <li>
+            <a href={`/${guide.slug}/`}>
+              <span>{guide.area}</span>
+              <strong>{guide.name}</strong>
+              <span>{guide.lead}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn-secondary" href="/highlights/#nearby">周辺観光スポットをすべて見る</a>
+    </div>
+  </section>
+
   <section class="section-space food-section">
     <div class="container-site">
       <div class="food-heading-row">
@@ -378,6 +411,10 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
+  .nearby-home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 1.5rem 0; }
+  .nearby-home-grid a { display: grid; gap: 0.4rem; height: 100%; padding: 1rem; border: 1px solid rgb(23 59 87 / 0.18); }
+  .nearby-home-grid a:hover strong, .nearby-home-grid a:focus-visible strong { text-decoration: underline; }
+
   .home-hero {
     position: relative;
     min-height: max(720px, 100svh);
