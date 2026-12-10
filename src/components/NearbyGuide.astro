@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "./PageHero.astro";
+
+interface Props {
+  guide: {
+    slug: string;
+    name: string;
+    lead: string;
+    description: string;
+    image: string;
+    alt: string;
+    image2: string;
+    alt2: string;
+    address: string;
+    manager: string;
+    managementUrl: string;
+    official: string;
+    hours: string;
+    price: string;
+    access: string;
+    visit: string;
+    feature: string;
+    steps: string[];
+    photo: string;
+    stay: string;
+    faq: string[][];
+  };
+}
+
+const { guide } = Astro.props;
+const address = `〒443-0031 愛知県蒲郡市${guide.address}`;
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(guide.name + " 愛知県蒲郡市" + guide.address)}`;
+const image = `/images/${guide.image}`;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  name: guide.name,
+  description: guide.description,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  image: new URL(image, Astro.site).href,
+  address: {
+    "@type": "PostalAddress",
+    addressRegion: "愛知県",
+    addressLocality: "蒲郡市",
+    streetAddress: guide.address,
+    postalCode: "443-0031",
+    addressCountry: "JP"
+  },
+  hasMap: map,
+  sameAs: guide.official
+};
+---
+
+<BaseLayout title={`${guide.name}の見どころ・アクセス｜蒲郡`} description={guide.description} image={image} imageAlt={guide.alt} jsonLd={schema}>
+  <PageHero title={guide.name} lead={guide.lead} image={image} imageAlt={guide.alt} current={guide.name} />
+  <section class="section-space intro-section">
+    <div class="container-site intro-grid">
+      <div>
+        <h2 class="section-title">訪問前に知っておきたいこと</h2>
+        <p><a href={guide.managementUrl}>{guide.manager}</a></p>
+      </div>
+      <div class="intro-copy guide-copy">
+        <p>{guide.visit}</p>
+        <dl class="scene-points">
+          <div><dt>所在地</dt><dd>{address}</dd></div>
+          <div><dt>営業時間・受付</dt><dd>{guide.hours}</dd></div>
+          <div><dt>料金</dt><dd>{guide.price}</dd></div>
+        </dl>
+        <p><a href={guide.official}>施設からの案内を見る</a></p>
+        <p><a class="btn-primary" href={map}>Google マップで場所を見る</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="scene scene--light">
+    <div class="container-site scene-grid">
+      <div class="scene-image image-frame">
+        <img src={`/images/${guide.image2}`} alt={guide.alt2} loading="lazy" />
+      </div>
+      <div class="scene-copy guide-copy">
+        <h2>見どころ</h2>
+        <p>{guide.feature}</p>
+        <h3>歩く順番</h3>
+        <ol>{guide.steps.map((step) => <li>{step}</li>)}</ol>
+        <h3>写真を撮るとき</h3>
+        <p>{guide.photo}</p>
+      </div>
+    </div>
+  </section>
+  <section class="section-space">
+    <div class="container-site intro-grid">
+      <div><h2 class="section-title">交通・宿泊・口コミ</h2></div>
+      <div class="intro-copy guide-copy">
+        <h3>行き方</h3>
+        <p>{guide.access}</p>
+        <p><a href="/access/">竹島周辺の交通・駐車場</a></p>
+        <h3>宿泊するなら</h3>
+        <p>{guide.stay}</p>
+        <h3>訪れた人の評価</h3>
+        <p><a href={map}>Google マップで{guide.name}の評価・口コミを見る</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section-space scene--washi">
+    <div class="container-site intro-grid">
+      <div><h2 class="section-title">よくある質問</h2></div>
+      <div class="intro-copy guide-copy">
+        {guide.faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+        <p><a class="btn-primary" href="/highlights/#nearby">竹島周辺の見どころへ戻る</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guide-copy :global(a:not(.btn-primary)) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .guide-copy ol { list-style: decimal; padding-inline-start: 1.5rem; }
+  .guide-copy li + li { margin-block-start: 0.45rem; }
+  .guide-copy details { padding-block: 0.85rem; border-bottom: 1px solid rgb(23 59 87 / 0.18); }
+  .guide-copy summary { cursor: pointer; font-weight: 600; }
+</style>
