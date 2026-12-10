@@ -10,8 +10,13 @@ interface Props {
     description: string;
     image: string;
     alt: string;
-    image2: string;
-    alt2: string;
+    image2?: string;
+    alt2?: string;
+    imageSource?: string;
+    source?: string;
+    postalCode?: string;
+    photo?: string;
+    stay?: string;
     address: string;
     manager: string;
     managementUrl: string;
@@ -20,16 +25,15 @@ interface Props {
     price: string;
     access: string;
     visit: string;
-    feature: string;
+    feature?: string;
     steps: string[];
-    photo: string;
-    stay: string;
     faq: string[][];
   };
 }
 
 const { guide } = Astro.props;
-const address = `〒443-0031 愛知県蒲郡市${guide.address}`;
+const postalCode = guide.postalCode ?? (guide.image2 ? "443-0031" : undefined);
+const address = `${postalCode ? `〒${postalCode} ` : ""}愛知県蒲郡市${guide.address}`;
 const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(guide.name + " 愛知県蒲郡市" + guide.address)}`;
 const image = `/images/${guide.image}`;
 const schema = {
@@ -44,7 +48,7 @@ const schema = {
     addressRegion: "愛知県",
     addressLocality: "蒲郡市",
     streetAddress: guide.address,
-    postalCode: "443-0031",
+    postalCode,
     addressCountry: "JP"
   },
   hasMap: map,
@@ -59,43 +63,44 @@ const schema = {
       <div>
         <h2 class="section-title">訪問前に知っておきたいこと</h2>
         <p><a href={guide.managementUrl}>{guide.manager}</a></p>
+        {guide.imageSource && <p><a href={guide.imageSource}>写真出典：蒲郡市観光協会</a></p>}
       </div>
       <div class="intro-copy guide-copy">
         <p>{guide.visit}</p>
         <dl class="scene-points">
           <div><dt>所在地</dt><dd>{address}</dd></div>
-          <div><dt>営業時間・受付</dt><dd>{guide.hours}</dd></div>
-          <div><dt>料金</dt><dd>{guide.price}</dd></div>
+          {guide.hours && <div><dt>営業時間・受付</dt><dd>{guide.hours}</dd></div>}
+          {guide.price && <div><dt>料金</dt><dd>{guide.price}</dd></div>}
         </dl>
         <p><a href={guide.official}>施設からの案内を見る</a></p>
+        {guide.source && guide.source !== guide.official && <p><a href={guide.source}>蒲郡市観光協会の案内</a></p>}
         <p><a class="btn-primary" href={map}>Google マップで場所を見る</a></p>
       </div>
     </div>
   </section>
   <section class="scene scene--light">
-    <div class="container-site scene-grid">
-      <div class="scene-image image-frame">
-        <img src={`/images/${guide.image2}`} alt={guide.alt2} loading="lazy" />
-      </div>
+    <div class:list={["container-site", guide.image2 ? "scene-grid" : "intro-grid"]}>
+      {guide.image2 ? (
+        <div class="scene-image image-frame">
+          <img src={`/images/${guide.image2}`} alt={guide.alt2 ?? guide.alt} loading="lazy" />
+        </div>
+      ) : <div><h2 class="section-title">見どころ</h2><p>{guide.lead}</p></div>}
       <div class="scene-copy guide-copy">
-        <h2>見どころ</h2>
-        <p>{guide.feature}</p>
+        {guide.feature && <><h2>見どころ</h2><p>{guide.feature}</p></>}
         <h3>歩く順番</h3>
         <ol>{guide.steps.map((step) => <li>{step}</li>)}</ol>
-        <h3>写真を撮るとき</h3>
-        <p>{guide.photo}</p>
+        {guide.photo && <><h3>写真を撮るとき</h3><p>{guide.photo}</p></>}
       </div>
     </div>
   </section>
   <section class="section-space">
     <div class="container-site intro-grid">
-      <div><h2 class="section-title">交通・宿泊・口コミ</h2></div>
+      <div><h2 class="section-title">交通・{guide.stay ? "宿泊・" : ""}口コミ</h2></div>
       <div class="intro-copy guide-copy">
         <h3>行き方</h3>
         <p>{guide.access}</p>
         <p><a href="/access/">竹島周辺の交通・駐車場</a></p>
-        <h3>宿泊するなら</h3>
-        <p>{guide.stay}</p>
+        {guide.stay && <><h3>宿泊するなら</h3><p>{guide.stay}</p></>}
         <h3>訪れた人の評価</h3>
         <p><a href={map}>Google マップで{guide.name}の評価・口コミを見る</a></p>
       </div>

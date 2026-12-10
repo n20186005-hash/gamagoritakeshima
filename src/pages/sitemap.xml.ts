@@ -1,5 +1,8 @@
 import type { APIRoute } from "astro";
+import { nearbyGuides } from "../data/nearby";
 import { site } from "../data/site";
+
+const newRoutes = Object.keys(nearbyGuides).map((slug) => `${slug}/`);
 
 const pages = [
   "",
@@ -12,11 +15,12 @@ const pages = [
   "privacy/",
   "credits/",
   "takeshima-aquarium/",
-  "yaotomi-shrine/"
+  "yaotomi-shrine/",
+  ...newRoutes
 ];
 
 export const GET: APIRoute = () => {
-  const updatedPages = new Set(["", "highlights/", "takeshima-aquarium/", "yaotomi-shrine/"]);
+  const updatedPages = new Set(["", "highlights/", "credits/", "takeshima-aquarium/", "yaotomi-shrine/", ...newRoutes]);
   const entries = pages
     .map((path) => `  <url>\n    <loc>${site.url}/${path}</loc>\n    <lastmod>${updatedPages.has(path) ? "2026-12-10" : "2026-10-13"}</lastmod>\n    <changefreq>${path === "" ? "weekly" : "monthly"}</changefreq>\n    <priority>${path === "" ? "1.0" : path === "privacy/" || path === "credits/" ? "0.3" : "0.8"}</priority>\n  </url>`)
     .join("\n");

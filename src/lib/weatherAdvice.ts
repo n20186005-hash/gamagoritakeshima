@@ -229,6 +229,7 @@ export interface WeatherAdvice {
     highs: { time: string; h: number | string }[];
     lows: { time: string; h: number | string }[];
     hasTide: boolean;
+    source?: string;
   };
   forecast: {
     md: string;

@@ -2,7 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import SectionHeading from "../components/SectionHeading.astro";
-import { site } from "../data/site";
+import { nearbyGuides } from "../data/nearby";
+import Reviews from "../components/Reviews.astro";
+
+const guides = Object.values(nearbyGuides);
+const areas = [...new Set(guides.map((guide) => guide.area))];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -80,6 +84,10 @@ const jsonLd = {
           <div><dt>過ごし方</dt><dd>散歩、休憩、全景撮影</dd></div>
           <div><dt>目安</dt><dd>15〜30分</dd></div>
           <div><dt>歩きやすさ</dt><dd>比較的平坦</dd></div>
+          <div><dt>所在地</dt><dd>蒲郡市竹島町31</dd></div>
+          <div><dt>料金</dt><dd>園地の散策は無料</dd></div>
+          <div><dt>交通</dt><dd>蒲郡駅南口から徒歩約15分</dd></div>
+          <div><dt>所管</dt><dd>蒲郡市 観光まちづくり課</dd></div>
         </dl>
         <div class="scene-tip"><strong>立ち止まりたい瞬間</strong><span>芝生の端から、橋・鳥居・島が一つに重なる構図を探してみてください。</span></div>
       </div>
@@ -246,6 +254,8 @@ const jsonLd = {
       <span>SEA</span><i></i><span>BRIDGE</span><i></i><span>FOREST</span><i></i><span>PRAYER</span>
     </div>
   </section>
+  <Reviews />
+
   <section class="section-space scene--light" id="nearby">
     <div class="container-site intro-grid">
       <div><h2 class="section-title">竹島周辺の観光スポット</h2></div>
@@ -255,8 +265,27 @@ const jsonLd = {
         <p><a class="btn-primary" href="/yaotomi-shrine/">八百富神社の参拝・御朱印ガイド</a></p>
       </div>
     </div>
+    <div class="container-site nearby-areas">
+      {areas.map((area) => (
+        <section class="nearby-area">
+          <h3>{area}</h3>
+          <ul>
+            {guides.filter((guide) => guide.area === area).map((guide) => (
+              <li><a href={`/${guide.slug}/`}>{guide.name}</a><span>{guide.lead}</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </section>
 </BaseLayout>
+
+<style>
+  .nearby-areas { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-top: 2rem; }
+  .nearby-area ul { display: grid; gap: 0.8rem; padding: 0; list-style: none; }
+  .nearby-area li span { display: block; }
+  .nearby-area li a { text-decoration: underline; text-underline-offset: 0.2em; }
+</style>
 
 <style>
   .intro-section {

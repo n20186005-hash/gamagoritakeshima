@@ -1,0 +1,8 @@
+---
+import NearbyGuide from "../components/NearbyGuide.astro";
+import { nearbyGuides } from "../data/nearby";
+
+const guide = nearbyGuides["muryo-ji-temple"];
+---
+
+<NearbyGuide guide={guide} />
