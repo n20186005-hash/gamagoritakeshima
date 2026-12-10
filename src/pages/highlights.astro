@@ -5,6 +5,7 @@ import SectionHeading from "../components/SectionHeading.astro";
 import { nearbyGuides } from "../data/nearby";
 import Reviews from "../components/Reviews.astro";
 
+const parksDirectory = "https://www.city.gamagori.lg.jp/site/kohen/info-pg.html";
 const guides = Object.values(nearbyGuides);
 const areas = [...new Set(guides.map((guide) => guide.area))];
 
@@ -87,7 +88,7 @@ const jsonLd = {
           <div><dt>所在地</dt><dd>蒲郡市竹島町31</dd></div>
           <div><dt>料金</dt><dd>園地の散策は無料</dd></div>
           <div><dt>交通</dt><dd>蒲郡駅南口から徒歩約15分</dd></div>
-          <div><dt>所管</dt><dd>蒲郡市 観光まちづくり課</dd></div>
+          <div><dt>所管</dt><dd><a href={parksDirectory}>蒲郡市 観光まちづくり課</a></dd></div>
         </dl>
         <div class="scene-tip"><strong>立ち止まりたい瞬間</strong><span>芝生の端から、橋・鳥居・島が一つに重なる構図を探してみてください。</span></div>
       </div>

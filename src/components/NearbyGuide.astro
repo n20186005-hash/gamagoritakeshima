@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "./PageHero.astro";
+import { attractionRatings, attractionRatingsDate } from "../data/attraction-ratings";
 
 interface Props {
   guide: {
@@ -15,6 +16,7 @@ interface Props {
     imageSource?: string;
     source?: string;
     postalCode?: string;
+    placeId?: string;
     photo?: string;
     stay?: string;
     address: string;
@@ -32,9 +34,13 @@ interface Props {
 }
 
 const { guide } = Astro.props;
+const reviews = attractionRatings[guide.slug];
 const postalCode = guide.postalCode ?? (guide.image2 ? "443-0031" : undefined);
 const address = `${postalCode ? `〒${postalCode} ` : ""}愛知県蒲郡市${guide.address}`;
-const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(guide.name + " 愛知県蒲郡市" + guide.address)}`;
+const map = new URL("https://www.google.com/maps/search/");
+map.searchParams.set("api", "1");
+map.searchParams.set("query", `${guide.name} 愛知県蒲郡市${guide.address}`);
+if (guide.placeId) map.searchParams.set("query_place_id", guide.placeId);
 const image = `/images/${guide.image}`;
 const schema = {
   "@context": "https://schema.org",
@@ -51,7 +57,7 @@ const schema = {
     postalCode,
     addressCountry: "JP"
   },
-  hasMap: map,
+  hasMap: map.href,
   sameAs: guide.official
 };
 ---
@@ -74,7 +80,7 @@ const schema = {
         </dl>
         <p><a href={guide.official}>施設からの案内を見る</a></p>
         {guide.source && guide.source !== guide.official && <p><a href={guide.source}>蒲郡市観光協会の案内</a></p>}
-        <p><a class="btn-primary" href={map}>Google マップで場所を見る</a></p>
+        <p><a class="btn-primary" href={map.href}>Google マップで場所を見る</a></p>
       </div>
     </div>
   </section>
@@ -102,7 +108,13 @@ const schema = {
         <p><a href="/access/">竹島周辺の交通・駐車場</a></p>
         {guide.stay && <><h3>宿泊するなら</h3><p>{guide.stay}</p></>}
         <h3>訪れた人の評価</h3>
-        <p><a href={map}>Google マップで{guide.name}の評価・口コミを見る</a></p>
+        {reviews && (
+          <p>
+            <strong>{reviews.rating.toFixed(1)} / 5</strong>（{reviews.count.toLocaleString("ja-JP")}件）
+            <span> Google マップ・{attractionRatingsDate}時点</span>
+          </p>
+        )}
+        <p><a href={map.href}>Google マップで{guide.name}の評価・口コミを見る</a></p>
       </div>
     </div>
   </section>
