@@ -3,11 +3,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "./PageHero.astro";
 import { attractionEditorial } from "../data/attraction-editorial";
 import { attractionRatings, attractionRatingsDate } from "../data/attraction-ratings";
+import { attractionVisits } from "../data/attraction-visit";
 
 interface Props {
   guide: {
     slug: string;
     name: string;
+    area?: string;
     lead: string;
     description: string;
     image: string;
@@ -38,12 +40,17 @@ const { guide } = Astro.props;
 const reviews = attractionRatings[guide.slug];
 const editorial = attractionEditorial[guide.slug];
 const gallery = editorial?.gallery;
+const visit = attractionVisits[guide.slug];
 const postalCode = guide.postalCode ?? (guide.image2 ? "443-0031" : undefined);
 const address = `${postalCode ? `〒${postalCode} ` : ""}愛知県蒲郡市${guide.address}`;
 const map = new URL("https://www.google.com/maps/search/");
 map.searchParams.set("api", "1");
 map.searchParams.set("query", `${guide.name} 愛知県蒲郡市${guide.address}`);
 if (guide.placeId) map.searchParams.set("query_place_id", guide.placeId);
+const directions = new URL("https://www.google.com/maps/dir/");
+directions.searchParams.set("api", "1");
+directions.searchParams.set("destination", `${guide.name} ${address}`);
+if (guide.placeId) directions.searchParams.set("destination_place_id", guide.placeId);
 const image = `/images/${guide.image}`;
 const schema = {
   "@context": "https://schema.org",
@@ -69,33 +76,57 @@ const schema = {
   <PageHero title={guide.name} lead={guide.lead} image={image} imageAlt={guide.alt} current={guide.name}>
     <div slot="visitor-info" class="guide-hero-actions">
       {reviews && <span>{reviews.rating.toFixed(1)} / 5（{reviews.count.toLocaleString("ja-JP")}件）</span>}
+      {visit && <span class="guide-hero-hours">{visit.timing}</span>}
       <a class="btn-primary" href={map.href}>Google マップで{guide.name}を開く</a>
       <a class="guide-hero-info" href="#guide-access">交通・利用案内</a>
     </div>
   </PageHero>
-  <section class="section-space intro-section" aria-labelledby="guide-about">
+
+  <section class="section-space intro-section" aria-labelledby="guide-intro">
     <div class="container-site intro-grid">
       <div>
-        <h2 class="section-title" id="guide-about">{guide.name}について</h2>
-        <p><strong>管理・運営／利用窓口</strong><br /><a href={guide.managementUrl}>{guide.manager}</a></p>
+        <h2 class="section-title" id="guide-intro">{guide.name}を訪ねる</h2>
         {guide.imageSource && <p><a href={guide.imageSource}>写真出典：蒲郡市観光協会</a></p>}
       </div>
       <div class="intro-copy guide-copy">
-        {editorial && <><h3>歴史と成り立ち</h3><p>{editorial.history}</p></>}
-        <h3>訪問前に知っておきたいこと</h3>
+        <h3>散策・見学の組み立て方</h3>
         <p>{guide.visit}</p>
-        <dl class="scene-points">
-          <div><dt>所在地</dt><dd>{address}</dd></div>
-          {guide.hours && <div><dt>営業時間・受付</dt><dd>{guide.hours}</dd></div>}
-          {guide.price && <div><dt>料金</dt><dd>{guide.price}</dd></div>}
-        </dl>
-        <p><a href={guide.official}>施設からの案内を見る</a></p>
-        {guide.source && guide.source !== guide.official && <p><a href={guide.source}>蒲郡市観光協会の案内</a></p>}
-        <p><a class="btn-primary" href={map.href}>Google マップで{guide.name}を探す</a></p>
+        <h3>現地で見ておきたいところ</h3>
+        <p>{visit?.highlight ?? guide.feature ?? guide.lead}</p>
+        <h3 id="guide-about">{guide.name}について</h3>
+        <p><strong>管理・運営／利用窓口</strong><br /><a href={guide.managementUrl}>{guide.manager}</a></p>
+        {editorial && <p>{editorial.history}</p>}
       </div>
     </div>
   </section>
-  <section class="scene scene--light">
+
+  <section class="section-space scene--light" aria-labelledby="guide-basics">
+    <div class="container-site intro-grid">
+      <div><h2 class="section-title" id="guide-basics">基本情報</h2></div>
+      <div class="intro-copy guide-copy">
+        <table class="guide-facts">
+          <tbody>
+            <tr><th scope="row">名称</th><td>{guide.name}</td></tr>
+            <tr><th scope="row">エリア</th><td>{guide.area ?? "竹島・蒲郡駅"}</td></tr>
+            <tr><th scope="row">所在地</th><td>{address}</td></tr>
+            <tr><th scope="row">開館・見学</th><td><a href="#guide-hours">{visit?.timing ?? guide.hours}</a></td></tr>
+            <tr><th scope="row">料金</th><td><a href="#guide-price">{visit?.cost ?? guide.price}</a></td></tr>
+            <tr><th scope="row">管理・利用窓口</th><td><a href={guide.managementUrl}>{guide.manager}</a></td></tr>
+          </tbody>
+        </table>
+        <h3 id="guide-hours">営業時間・見学できる時間</h3>
+        <p>{guide.hours || visit?.timing}</p>
+        <h3 id="guide-price">入場料・体験料金</h3>
+        <p>{guide.price || visit?.cost}</p>
+        <h3>交通手段</h3>
+        <p>{guide.access}</p>
+        <p><a href={guide.official}>施設からの案内を見る</a></p>
+        {guide.source && guide.source !== guide.official && <p><a href={guide.source}>蒲郡市観光協会の案内</a></p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="scene scene--light" aria-labelledby="guide-discover">
     <div class:list={["container-site", guide.image2 || gallery ? "scene-grid" : "intro-grid"]}>
       {guide.image2 || gallery ? (
         <figure class="guide-gallery">
@@ -104,13 +135,15 @@ const schema = {
           </div>
           {gallery && !guide.image2 && <figcaption>{gallery.alt} · <a href={gallery.source}>写真出典</a></figcaption>}
         </figure>
-      ) : <div><h2 class="section-title">見どころと歩き方</h2></div>}
+      ) : <div><p class="eyebrow">{guide.area ?? "竹島・蒲郡駅"}</p><p>{guide.lead}</p></div>}
       <div class="scene-copy guide-copy">
-        <h3>景観・建物の見どころ</h3>
+        <h2 id="guide-discover">見どころを巡る</h2>
+        <h3>景観と文化</h3>
         {guide.feature && <p>{guide.feature}</p>}
         {editorial && <p>{editorial.details}</p>}
         <h3>歩く順番</h3>
         <ol>{guide.steps.map((step) => <li>{step}</li>)}</ol>
+        {visit && <><h3>見学・利用の注意点</h3><p>{visit.notice}</p></>}
         {(editorial || guide.photo) && (
           <>
             <h3>写真を撮る位置と時間</h3>
@@ -121,15 +154,14 @@ const schema = {
       </div>
     </div>
   </section>
-  <section class="section-space" id="guide-access">
+
+  <section class="section-space" aria-labelledby="guide-planning">
     <div class="container-site intro-grid">
-      <div><h2 class="section-title">交通・{guide.stay ? "宿泊・" : ""}口コミ</h2></div>
+      <div><h2 class="section-title" id="guide-planning">滞在と口コミ</h2></div>
       <div class="intro-copy guide-copy">
-        <h3>行き方</h3>
-        <p>{guide.access}</p>
-        {editorial && <p>{editorial.route}</p>}
-        <p><a href="/access/">竹島周辺の交通・駐車場</a></p>
-        {guide.stay && <><h3>宿泊するなら</h3><p>{guide.stay}</p></>}
+        <h3>宿泊するエリアの選び方</h3>
+        {visit && <p>{visit.stay}</p>}
+        {guide.stay && <p>{guide.stay}</p>}
         <h3>訪れた人の評価</h3>
         {reviews && (
           <p>
@@ -141,12 +173,28 @@ const schema = {
       </div>
     </div>
   </section>
-  <section class="section-space scene--washi">
+
+  <section class="section-space scene--washi" aria-labelledby="guide-faq">
     <div class="container-site intro-grid">
-      <div><h2 class="section-title">よくある質問</h2></div>
+      <div><h2 class="section-title" id="guide-faq">よくある質問</h2></div>
       <div class="intro-copy guide-copy">
-        {guide.faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
-        <p><a class="btn-primary" href="/highlights/#nearby">竹島周辺の見どころへ戻る</a></p>
+        {[...guide.faq, ...(visit?.faq ?? [])].map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-space" id="guide-access" aria-labelledby="guide-access-title">
+    <div class="container-site intro-grid">
+      <div><h2 class="section-title" id="guide-access-title">交通ガイド・地図</h2></div>
+      <div class="intro-copy guide-copy">
+        <p><strong>{guide.name}</strong><br />{address}</p>
+        {editorial && <p>{editorial.route}</p>}
+        <div class="guide-links">
+          <a class="btn-primary" href={directions.href}>{guide.name}への経路を見る</a>
+          <a class="btn-secondary" href={map.href}>Google マップで{guide.name}を探す</a>
+        </div>
+        <p><a href="/access/">竹島周辺の交通・駐車場</a></p>
+        <p><a href="/highlights/#nearby">竹島周辺の見どころへ戻る</a></p>
       </div>
     </div>
   </section>
@@ -155,6 +203,12 @@ const schema = {
 <style>
   .guide-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; margin-top: 1rem; }
   .guide-hero-actions .btn-primary { max-width: 100%; white-space: normal; }
+  .guide-hero-hours { flex-basis: 100%; }
+  .guide-facts { border-collapse: collapse; width: 100%; margin-block: 0 1.5rem; }
+  .guide-facts th, .guide-facts td { border-bottom: 1px solid rgb(23 59 87 / 0.18); padding: 0.65rem 0.5rem; text-align: left; vertical-align: top; }
+  .guide-facts th { width: 33%; }
+  .guide-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .guide-links a { max-width: 100%; white-space: normal; }
   .guide-hero-info { text-decoration: underline; text-underline-offset: 0.2em; }
   .guide-gallery { min-width: 0; margin: 0; }
   .guide-gallery figcaption { margin-top: 0.6rem; font-size: 0.9rem; }
