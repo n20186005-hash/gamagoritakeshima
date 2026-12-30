@@ -23,6 +23,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // 観光マップは古いページキャッシュに戻さない
+  if (
+    url.pathname === "/gamagori-travel-map" ||
+    url.pathname === "/gamagori-travel-map/" ||
+    url.pathname === "/gamagori-travel-map.html" ||
+    url.pathname === "/gamagori-travel-map/index.html"
+  ) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
   // ハッシュ付きアセットはキャッシュ優先
   if (url.pathname.startsWith("/_astro/")) {
     event.respondWith(

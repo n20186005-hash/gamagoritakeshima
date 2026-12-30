@@ -78,14 +78,25 @@ for (const href of localLinks) {
 
 const pageCount = pageFiles.filter((name) => name !== "404.astro").length;
 const imageCount = readdirSync(join(root, "public/images"), { withFileTypes: true }).filter((entry) => entry.isFile()).length;
-const externalAnchors = [...sourceText.entries()].flatMap(([file, text]) =>
-  [...text.matchAll(/<a\b[^>]*href=[{"']https?:\/\//g)].map(() => relative(root, file))
-);
 const normalizePath = (p) => p.replace(/\\/g, "/");
-const allowedExternalFiles = ["src/pages/access.astro", "src/pages/credits.astro"].map(normalizePath);
-const unexpectedExternalFiles = [...new Set(externalAnchors.map(normalizePath))].filter((file) => !allowedExternalFiles.includes(file));
-if (unexpectedExternalFiles.length) {
-  errors.push(`想定外の外部リンクがあります: ${unexpectedExternalFiles.join(", ")}`);
+const allowedExternalFiles = new Set(["src/pages/access.astro", "src/pages/credits.astro"]);
+const weatherLinks = new Set([
+  "https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=230000",
+  "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/"
+]);
+
+const externalHref = /<a\b[^>]*?\s+href\s*=\s*(?:\{\s*)?(?:"([^"]*)"|'([^']*)'|\x60([^\x60]*)\x60|([^\s"'=\x60<>}]+))/gi;
+for (const [file, text] of sourceText) {
+  const path = normalizePath(relative(root, file));
+  if (allowedExternalFiles.has(path)) continue;
+
+  for (const match of text.matchAll(externalHref)) {
+    const href = match[1] ?? match[2] ?? match[3] ?? match[4];
+    if (!/^https?:\/\//i.test(href.trimStart())) continue;
+    if (path === "src/components/Weather.astro" && weatherLinks.has(href.replaceAll("&amp;", "&"))) continue;
+
+    errors.push(`想定外の外部リンクがあります: ${path} (${href})`);
+  }
 }
 
 for (const [file, text] of sourceText) {

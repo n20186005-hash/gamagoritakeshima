@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="740" viewBox="0 0 760 740" role="img" aria-labelledby="title desc">
+  <title id="title">蒲郡・竹島 五つの旅の地図</title>
+  <desc id="desc">北を上にした模式図。上段は市街北の清田・とよおか湖から東の海陽町まで、下段は蒲郡駅から竹島を拡大。A 人文、B 生態、C 海辺、D 親子、E 里山の各点は本文と対応。</desc>
+  <defs>
+    <pattern id="paper" patternUnits="userSpaceOnUse" width="24" height="24">
+      <circle cx="3" cy="9" r="0.8" fill="#4e655a" opacity=".14"/>
+      <path d="M17 16l3 1" stroke="#947f60" opacity=".1"/>
+    </pattern>
+    <style>
+      .label{font:700 24px sans-serif;fill:#173b57;paint-order:stroke;stroke:#faf6e8;stroke-width:4;stroke-linejoin:round}
+      .district{font:700 26px serif;fill:#324c41}
+      .sea-label{font:700 29px serif;fill:#245467;letter-spacing:.14em}
+      .route{fill:none;stroke-width:5;stroke-dasharray:8 8;stroke-linecap:round;stroke-linejoin:round}
+      .point text{fill:white;font:700 22px sans-serif;text-anchor:middle;dominant-baseline:central}
+    </style>
+  </defs>
+  <rect width="760" height="740" rx="22" fill="#f8f2df"/>
+  <path d="M38 232Q115 246 156 238T248 252Q293 274 333 266T413 235Q455 230 483 247L513 253l18 51 46 3 5-25 36 8 24-17 35 8q31 0 49-17v103H38Z" fill="#d0e6e8"/>
+  <path d="M38 232Q115 246 156 238T248 252Q293 274 333 266T413 235Q455 230 483 247L513 253l18 51 46 3 5-25 36 8 24-17 35 8q31 0 49-17" fill="none" stroke="#57818b" stroke-width="3"/>
+  <path d="M38 132Q105 123 147 67q23-29 65-30m-174 72q70-6 104-61m-83 103q76-11 111-61 23-33 65-39m271 41q42 10 79-16 39-25 108-18m-156 59q30 10 67-12 39-25 105-17m-136 57q28 2 60-17 36-22 62-13" fill="none" stroke="#98a989" stroke-width="2" opacity=".75"/>
+  <path d="M38 200q96 14 181 21t174-4q76-12 127-24t206-13" fill="none" stroke="#756f63" stroke-width="2" stroke-dasharray="10 5 2 5"/>
+  <path d="M112 290q16-8 34 0t31 0m-45 19q16-8 34 0t31 0m220 10q16-8 34 0t31 0m104 14q16-8 34 0t31 0" fill="none" stroke="#79a5ad" stroke-width="2"/>
+  <ellipse cx="305" cy="290" rx="18" ry="10" fill="#769579" stroke="#486757" stroke-width="2"/>
+  <path d="M304 278l-5-13" stroke="#807056" stroke-width="3"/>
+  <circle cx="222" cy="222" r="7" fill="#173b57"/>
+  <circle cx="426" cy="213" r="7" fill="#173b57"/>
+  <text class="label" x="112" y="212">蒲郡駅</text>
+  <text class="label" x="440" y="209">三河三谷駅</text>
+  <text class="district" x="372" y="92">清田</text>
+  <text class="district" x="529" y="234">海陽町・大塚</text>
+  <text class="sea-label" x="53" y="342">三河湾</text>
+  <rect x="178" y="205" width="154" height="104" rx="9" fill="none" stroke="#5c746d" stroke-dasharray="5 5" stroke-width="2"/>
+  <path d="M255 309v79" stroke="#5c746d" stroke-dasharray="5 5" stroke-width="2"/>
+  <path d="M679 107V62l-9 15m9-15 9 15" stroke="#173b57" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="label" x="669" y="52">北</text>
+  <rect x="37" y="390" width="686" height="321" rx="14" fill="#fff8e9" stroke="#5c746d" stroke-width="2"/>
+  <path d="M39 562q112-10 188 12t127 21q66-12 112-20 57-3 90-33 41-7 166 0v155q0 12-12 12H51q-12 0-12-12Z" fill="#d0e6e8"/>
+  <path d="M39 562q112-10 188 12t127 21q66-12 112-20 57-3 90-33 41-7 166 0" fill="none" stroke="#57818b" stroke-width="3"/>
+  <path d="M283 581L349 643" stroke="#857554" stroke-width="7"/>
+  <path d="M324 666q6-23 34-27 26-7 47 8 19 17 6 37-14 23-48 17-24-3-39-16-6-6 0-19Z" fill="#adc5a0" stroke="#517759" stroke-width="3"/>
+  <path d="M493 629q22-8 44 0t45 0m-26 25q24-8 44 0t45 0M83 653q24-8 46 0t45 0" fill="none" stroke="#79a5ad" stroke-width="2"/>
+  <path d="M41 464q142-6 222 9t199 5q73-8 254-35" fill="none" stroke="#756f63" stroke-width="2" stroke-dasharray="10 5 2 5"/>
+  <circle cx="188" cy="464" r="7" fill="#173b57"/>
+  <text class="label" x="109" y="449">蒲郡駅</text>
+  <text class="district" x="485" y="428">竹島周辺の拡大図</text>
+  <text class="label" x="254" y="628">竹島橋</text>
+  <text class="sea-label" x="470" y="669">三河湾</text>
+  <path class="route" stroke="#894243" d="M122 525Q211 519 253 548T380 564L294 574l-11 7 66 62 13 15"/>
+  <path class="route" stroke="#2f6550" d="M277 561l6 20 66 62q4-5 29-2 39 5 38 44m32-122h191q28 0 28-28v-52m-363-206q65 10 95-26t71-106"/>
+  <path class="route" stroke="#245b87" d="M529 279q38-29 74-21l63 1"/>
+  <path class="route" stroke="#8b581e" d="M210 530q55-24 93-20t142 10"/>
+  <path class="route" stroke="#704577" d="M309 174l-39-46q22-29 79-41"/>
+  <path d="M668 474l-7 13h14Z" fill="#2f6550"/>
+  <text class="label" x="533" y="508">B3へ</text>
+  <rect width="760" height="740" rx="22" fill="url(#paper)" pointer-events="none"/>
+  <g class="point" transform="translate(122 525)"><circle r="21" fill="#894243" stroke="#fff8e9" stroke-width="3"/><text y="1">A1</text></g>
+  <g class="point" transform="translate(380 564)"><circle r="21" fill="#894243" stroke="#fff8e9" stroke-width="3"/><text y="1">A2</text></g>
+  <g class="point" transform="translate(362 658)"><circle r="21" fill="#894243" stroke="#fff8e9" stroke-width="3"/><text y="1">A3</text></g>
+  <g class="point" transform="translate(277 561)"><circle r="21" fill="#2f6550" stroke="#fff8e9" stroke-width="3"/><text y="1">B1</text></g>
+  <g class="point" transform="translate(416 685)"><circle r="21" fill="#2f6550" stroke="#fff8e9" stroke-width="3"/><text y="1">B2</text></g>
+  <g class="point" transform="translate(470 145)"><circle r="21" fill="#2f6550" stroke="#fff8e9" stroke-width="3"/><text y="1">B3</text></g>
+  <g class="point" transform="translate(529 279)"><circle r="21" fill="#245b87" stroke="#fff8e9" stroke-width="3"/><text y="1">C1</text></g>
+  <g class="point" transform="translate(603 258)"><circle r="21" fill="#245b87" stroke="#fff8e9" stroke-width="3"/><text y="1">C2</text></g>
+  <g class="point" transform="translate(666 259)"><circle r="21" fill="#245b87" stroke="#fff8e9" stroke-width="3"/><text y="1">C3</text></g>
+  <g class="point" transform="translate(210 530)"><circle r="21" fill="#8b581e" stroke="#fff8e9" stroke-width="3"/><text y="1">D1</text></g>
+  <g class="point" transform="translate(303 510)"><circle r="21" fill="#8b581e" stroke="#fff8e9" stroke-width="3"/><text y="1">D2</text></g>
+  <g class="point" transform="translate(445 520)"><circle r="21" fill="#8b581e" stroke="#fff8e9" stroke-width="3"/><text y="1">D3</text></g>
+  <g class="point" transform="translate(309 174)"><circle r="21" fill="#704577" stroke="#fff8e9" stroke-width="3"/><text y="1">E1</text></g>
+  <g class="point" transform="translate(270 128)"><circle r="21" fill="#704577" stroke="#fff8e9" stroke-width="3"/><text y="1">E2</text></g>
+  <g class="point" transform="translate(349 87)"><circle r="21" fill="#704577" stroke="#fff8e9" stroke-width="3"/><text y="1">E3</text></g>
+</svg>

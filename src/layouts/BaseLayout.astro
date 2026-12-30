@@ -10,6 +10,7 @@ interface Props {
   image?: string;
   imageAlt?: string;
   noindex?: boolean;
+  analyticsEnabled?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   bodyClass?: string;
 }
@@ -20,6 +21,7 @@ const {
   image = "/images/og-image.jpg",
   imageAlt = "蒲郡の海辺から望む竹島",
   noindex = false,
+  analyticsEnabled = true,
   jsonLd,
   bodyClass = ""
 } = Astro.props;
@@ -46,8 +48,12 @@ const socialImage = new URL(image, Astro.site ?? site.url).toString();
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-512.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    {analyticsEnabled && (
+      <Fragment>
+        <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+      </Fragment>
+    )}
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
@@ -64,13 +70,17 @@ const socialImage = new URL(image, Astro.site ?? site.url).toString();
 
     <title>{pageTitle}</title>
 
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-HXM22WWPKP', { anonymize_ip: true });
-    </script>
+    {analyticsEnabled && (
+      <Fragment>
+        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-HXM22WWPKP', { anonymize_ip: true });
+        </script>
+      </Fragment>
+    )}
 
     {jsonLd && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
